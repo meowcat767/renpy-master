@@ -151,7 +151,7 @@ html_logo = "navbar-logo.png"
 # pixels large.
 # html_favicon = None
 
-html_baseurl = "https://www.renpy.org/doc/html/"
+html_baseurl = os.environ.get("SPHINX_HTML_BASEURL", "https://www.renpy.org/doc/html/")
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
