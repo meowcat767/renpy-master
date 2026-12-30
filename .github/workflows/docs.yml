@@ -31,4 +31,4 @@ jobs:
             libsdl3-dev libsdl3-image-dev libpng-dev pkg-config
 
       - name: Build documentation
-        run: ./sphinx/build.sh
+        run: bash sphinx/build.sh
