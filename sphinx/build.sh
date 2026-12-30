@@ -15,7 +15,7 @@ mkdir -p source/inc
 (cd ..; uv sync)
 
 # Run a Ren'Py game that generates documentation.
-../run.sh . || ../renpy.sh .
+bash ../run.sh .
 
 # Clear out generated images.
 rm -Rf ../doc-web/_images || true
