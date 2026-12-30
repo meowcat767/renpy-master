@@ -158,11 +158,7 @@ def _build():
     cython("renpy.text.bidi", ["src/renpybidicore.c"], packages="fribidi")
 
     # diva3d
-    cython("renpy.gl2.diva3d", source=[
-    "src/diva3d/Camera.cpp",
-    "src/diva3d/Mesh.cpp",
-    "src/diva3d/Renderer.cpp",
-], packages="sdl3")
+    cython("renpy.gl2.diva3d", source=["src/diva3d/Camera.cpp"], packages="sdl3")
     
     generate_all_cython()
     generate_setup_files()
