@@ -1,0 +1,34 @@
+name: Build documentation
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            python3-dev libassimp-dev libavcodec-dev libavformat-dev libavutil-dev \
+            libswresample-dev libswscale-dev libharfbuzz-dev libfreetype-dev libfribidi-dev \
+            libsdl3-dev libsdl3-image-dev libpng-dev pkg-config
+
+      - name: Build documentation
+        run: ./sphinx/build.sh
