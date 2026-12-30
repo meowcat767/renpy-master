@@ -50,7 +50,7 @@
     void Camera::SetTarget(const Vector3& t)
     {
         target = t;
-        useTarget = false;
+        useTarget = true;
     }
 
     void Camera::SetPerspective(
@@ -121,7 +121,7 @@
         ).Normalized();
     }
 
-    Vector3 Camera::MoveForward(float distance)
+    void Camera::MoveForward(float distance)
     {
         Move(GetForward() * distance);
     }

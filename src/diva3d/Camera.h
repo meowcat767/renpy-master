@@ -34,7 +34,7 @@ namespace Diva3D
         void SetPosition(const Vector3& position);
         void SetRotation(const Vector3& rotation);
 
-        void SetTarget(const Vector& target);
+        void SetTarget(const Vector3& target);
 
         void SetPerspective(float fov, float aspect, float nearPlane, float farPlane);
 
