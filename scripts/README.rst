@@ -49,6 +49,11 @@ distribute.py checks the files it built, and fails if one is missing or doesn't
 match the version. Its ``--fast`` flag only builds the SDK, without updates, and
 places it in ``dl/<version>-fast``.
 
+For a fast partial-platform SDK, pass ``--platforms`` with a comma-separated
+list of supported targets. Android and Web targets also build their ``rapt``
+and ``web`` packages, respectively; partial-platform builds are not updater
+releases.
+
 fetch_prism.py
 --------------
 

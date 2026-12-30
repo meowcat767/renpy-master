@@ -1,0 +1,67 @@
+#!/bin/bash
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILDER="${1:?Path to renpy-build checkout is required}"
+ASSET_DIR="${2:?Output directory is required}"
+PLATFORMS="linux,windows,android,web"
+
+if [ ! -f "$BUILDER/prepare.sh" ] || [ ! -f "$BUILDER/build.sh" ]; then
+    echo "The renpy-build checkout is incomplete: $BUILDER" >&2
+    exit 1
+fi
+
+# Skip the builder's maintainer-specific nightly checkout and use this workspace instead.
+mv "$BUILDER/nightly" "$BUILDER/.nightly-disabled"
+restore_nightly() {
+    if [ -d "$BUILDER/.nightly-disabled" ] && [ ! -e "$BUILDER/nightly" ]; then
+        mv "$BUILDER/.nightly-disabled" "$BUILDER/nightly"
+    fi
+}
+trap restore_nightly EXIT
+
+(cd "$BUILDER" && bash prepare.sh)
+restore_nightly
+trap - EXIT
+
+mkdir -p "$BUILDER/tars"
+curl --fail --location --retry 5 \
+    https://dl.google.com/android/repository/android-ndk-r27c-linux.zip \
+    --output "$BUILDER/tars/android-ndk-r27c-linux.zip"
+curl --fail --location --retry 5 \
+    https://github.com/mmozeiko/build-angle/releases/download/2026-12-06/angle-x64-2026-12-06.zip \
+    --output "$BUILDER/tars/angle-x64-2026-12-06.zip"
+
+if [ -e "$BUILDER/renpy" ] || [ -L "$BUILDER/renpy" ]; then
+    rm -rf "$BUILDER/renpy"
+fi
+ln -s "$ROOT" "$BUILDER/renpy"
+
+export RENPY_DEPS_INSTALL="/usr::/usr/lib/x86_64-linux-gnu/"
+export RENPY_CYTHON=cython
+export RENPY_SIMPLE_EXCEPTIONS=1
+
+bash "$BUILDER/build.sh" --platforms "$PLATFORMS"
+
+PYTHON="$ROOT/lib/py3-linux-x86_64/python"
+if [ ! -x "$PYTHON" ]; then
+    echo "The cross-build did not produce $PYTHON" >&2
+    exit 1
+fi
+
+"$PYTHON" distribute.py --nightly --vc-version-only
+bash "$ROOT/sphinx/build.sh"
+"$PYTHON" -O distribute.py --fast --nightly --nosign --platforms "$PLATFORMS"
+
+VERSION="$("$PYTHON" -O distribute.py --print-version)"
+DESTINATION="$ROOT/dl/$VERSION-fast"
+mkdir -p "$ASSET_DIR"
+cp "$DESTINATION/renpy-$VERSION-sdk.zip" "$ASSET_DIR/diva3d-nightly-sdk.zip"
+cp "$DESTINATION/renpy-$VERSION-sdk.tar.bz2" "$ASSET_DIR/diva3d-nightly-sdk.tar.bz2"
+cp "$DESTINATION/renpy-$VERSION-rapt.zip" "$ASSET_DIR/diva3d-nightly-android.zip"
+cp "$DESTINATION/renpy-$VERSION-web.zip" "$ASSET_DIR/diva3d-nightly-web.zip"
+
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+    printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
+fi

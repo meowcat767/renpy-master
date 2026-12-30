@@ -276,3 +276,67 @@ def test_verify_distribution_fast_needs_only_sdk(tmp_path):
     (tmp_path / (base + "sdk.tar.bz2")).write_bytes(b"data")
 
     distribute.verify_distribution(str(tmp_path), VERSION, FULL_VERSION, fast=True)
+
+
+def test_verify_sdk_zip_accepts_selected_platforms(tmp_path):
+    """A partial SDK needs only the desktop runtimes selected for that build."""
+
+    path = tmp_path / "sdk.zip"
+    root = "renpy-" + VERSION + "-sdk/"
+    platforms = {"linux", "windows", "android", "web"}
+
+    with zipfile.ZipFile(path, "w") as zf:
+        for name in distribute.required_sdk_files(platforms):
+            if name == "renpy/vc_version.py":
+                zf.writestr(root + name, "version = {!r}\n".format(FULL_VERSION))
+            else:
+                zf.writestr(root + name, "data")
+
+        zf.writestr(
+            root + "renpy/__pycache__/ast.{}.pyc".format(sys.implementation.cache_tag),
+            make_pyc(),
+        )
+
+    distribute.verify_sdk_zip(str(path), root.rstrip("/"), FULL_VERSION, platforms)
+
+
+def test_verify_partial_fast_build_requires_platform_packages(tmp_path, monkeypatch):
+    """A partial Android/Web build must contain the matching separate packages."""
+
+    base = "renpy-" + VERSION + "-"
+    monkeypatch.setattr(distribute, "verify_sdk_zip", lambda *args: None)
+
+    for package in ["sdk.zip", "sdk.tar.bz2"]:
+        (tmp_path / (base + package)).write_bytes(b"data")
+
+    with pytest.raises(Exception, match="rapt.zip was not built"):
+        distribute.verify_distribution(
+            str(tmp_path),
+            VERSION,
+            FULL_VERSION,
+            fast=True,
+            platforms={"linux", "windows", "android", "web"},
+        )
+
+    for package in ["rapt.zip", "web.zip"]:
+        (tmp_path / (base + package)).write_bytes(b"data")
+
+    distribute.verify_distribution(
+        str(tmp_path),
+        VERSION,
+        FULL_VERSION,
+        fast=True,
+        platforms={"linux", "windows", "android", "web"},
+    )
+
+
+@pytest.mark.parametrize(
+    ("platforms", "message"),
+    [
+        ("linux,unknown", "Unknown platform"),
+        ("linux,ios", "iOS packages"),
+    ],
+)
+def test_parse_partial_platforms_rejects_unsupported_targets(platforms, message):
+    with pytest.raises(ValueError, match=message):
+        distribute.parse_platforms(platforms)

@@ -3,7 +3,9 @@ The Diva3D Visual Novel Engine
 ==============================
 Based on https://www.renpy.org
 
-
+Reporting Bugs
+==============
+Please use the Launchpad project at: https://launchpad.net/diva3d
 
 Getting Started
 ===============

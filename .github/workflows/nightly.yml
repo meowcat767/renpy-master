@@ -1,0 +1,110 @@
+name: Build nightly
+
+on:
+  schedule:
+    # GitHub cron is UTC; these cover midnight in both GMT and BST.
+    - cron: "0 0 * * *"
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.time.outputs.run }}
+    steps:
+      - name: Run at midnight in Europe/London
+        id: time
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            UTC_OFFSET="$(TZ=Europe/London date +%z)"
+            if { [ "$SCHEDULE" = "0 0 * * *" ] && [ "$UTC_OFFSET" = "+0000" ]; } ||
+               { [ "$SCHEDULE" = "0 23 * * *" ] && [ "$UTC_OFFSET" = "+0100" ]; }; then
+              echo "run=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "run=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-24.04-16core
+    timeout-minutes: 360
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v5
+
+      - uses: actions/checkout@v4
+        with:
+          repository: renpy/renpy-build
+          ref: 6616189167e7d820fc37a4959f5b2add513bb37c
+          path: renpy-build
+
+      - name: Build partial-platform nightly
+        id: build
+        env:
+          BUILDER: ${{ github.workspace }}/renpy-build
+          ASSET_DIR: ${{ github.workspace }}/nightly-assets
+        run: bash scripts/build_nightly.sh "$BUILDER" "$ASSET_DIR"
+
+      - name: Upload nightly packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-packages
+          path: nightly-assets
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download nightly packages
+        uses: actions/download-artifact@v4
+        with:
+          name: nightly-packages
+          path: nightly-assets
+
+      - name: Publish rolling prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET_DIR: ${{ github.workspace }}/nightly-assets
+          COMMIT_SHA: ${{ github.sha }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release delete nightly --yes --cleanup-tag
+          fi
+
+          gh release create nightly "$ASSET_DIR"/* \
+            --title "Diva3D Nightly" \
+            --notes "Automated nightly build of version $VERSION from commit $COMMIT_SHA. Includes Linux, Windows, Android, and Web builds." \
+            --prerelease \
+            --target "$COMMIT_SHA"

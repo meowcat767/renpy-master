@@ -72,8 +72,8 @@ source_suffix = ".rst"
 master_doc = "index"
 
 # General information about the project.
-project = "Ren'Py Visual Novel Engine"
-copyright = "2012-{}, Tom Rothamel".format(datetime.date.today().year)
+project = "Diva3D Visual Novel Engine"
+copyright = "Based on Ren'Py. Ren'Py is 2012-{}, Tom Rothamel".format(datetime.date.today().year)
 
 # The version info for the project you're documenting, acts as replacement for
 # |version| and |release|, also used in various other places throughout the
@@ -189,8 +189,8 @@ html_css_files = [
 
 html_context = {
     "display_github": True,
-    "github_user": "renpy",
-    "github_repo": "renpy",
+    "github_user": "nullptr-developments",
+    "github_repo": "diva3d",
     "github_version": "master/sphinx/source/",
 }
 
@@ -218,7 +218,7 @@ locale_dirs = ["locale/"]
 
 
 latex_documents = [
-    ("index", "all.tex", "Ren'Py Visual Novel Engine Reference Manual", "", "manual"),
+    ("index", "all.tex", "Diva3D Visual Novel Engine Reference Manual", "", "manual"),
 ]
 
 # The name of an image file (relative to this directory) to place at the top of
@@ -229,7 +229,7 @@ latex_logo = "logo.png"
 # -- Options for Epub output ---------------------------------------------------
 
 # Bibliographic Dublin Core info.
-epub_title = "The Ren'Py Visual Novel Engine"
+epub_title = "The Diva3D Visual Novel Engine"
 epub_author = ""
 epub_publisher = ""
 epub_copyright = copyright
@@ -240,9 +240,7 @@ epub_copyright = copyright
 highlight_language = "renpy"
 
 extlinks = {
-    "lpbug": ("https://bugs.launchpad.net/renpy/+bug/%s", "launchpad bug %s"),
-    "ghbug": ("https://github.com/renpy/renpy/issues/%s", "github bug %s"),
-}
+    "lpbug": ("https://launchpad.net/diva3d%s", "launchpad bug %s")}
 
 rst_prolog = f"""\
 .. |PGS4A| replace:: RAPT

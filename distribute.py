@@ -30,18 +30,49 @@ except ImportError:
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 # The files that must be in every SDK zip, relative to the directory in the zip.
-REQUIRED_SDK_FILES = [
+COMMON_SDK_FILES = [
     "LICENSE.txt",
     "doc/index.html",
-    "lib/py3-linux-x86_64/renpy",
-    "lib/py3-mac-universal/renpy",
-    "lib/py3-windows-x86_64/renpy.exe",
-    "renpy.app/Contents/MacOS/renpy",
-    "renpy.exe",
     "renpy.py",
     "renpy.sh",
     "renpy/vc_version.py",
 ]
+
+PLATFORM_SDK_FILES = {
+    "linux": ["lib/py3-linux-x86_64/renpy", "lib/py3-linux-aarch64/renpy"],
+    "mac": ["lib/py3-mac-universal/renpy", "renpy.app/Contents/MacOS/renpy"],
+    "windows": ["lib/py3-windows-x86_64/renpy.exe", "renpy.exe"],
+}
+
+SUPPORTED_PLATFORMS = {"android", "ios", "linux", "mac", "web", "windows"}
+REQUIRED_SDK_FILES = COMMON_SDK_FILES + [
+    fn for platform in ("linux", "mac", "windows") for fn in PLATFORM_SDK_FILES[platform]
+]
+
+
+def parse_platforms(value):
+    platforms = {platform.strip() for platform in value.split(",") if platform.strip()}
+
+    if not platforms:
+        raise ValueError("At least one platform must be selected.")
+
+    unknown = platforms - SUPPORTED_PLATFORMS
+    if unknown:
+        raise ValueError("Unknown platform(s): " + ", ".join(sorted(unknown)))
+
+    if "ios" in platforms:
+        raise ValueError("iOS packages are not supported in a fast build.")
+
+    return platforms
+
+
+def required_sdk_files(platforms=None):
+    if platforms is None:
+        return REQUIRED_SDK_FILES
+
+    return COMMON_SDK_FILES + [
+        fn for platform in sorted(platforms) for fn in PLATFORM_SDK_FILES.get(platform, [])
+    ]
 
 # The flags field of a .pyc file that was compiled using CHECKED_HASH.
 CHECKED_HASH_FLAGS = 0b11
@@ -119,7 +150,7 @@ def read_release_version(directory):
         return json.load(f)["sdk"]["renpy_version"]
 
 
-def verify_sdk_zip(path, root, semver):
+def verify_sdk_zip(path, root, semver, platforms=None):
     """
     Raises an exception if the SDK zip at `path` isn't correct. `root` is the name of the
     directory in the zip, and `semver` is the version it should contain, without suffixes.
@@ -130,7 +161,7 @@ def verify_sdk_zip(path, root, semver):
     with zipfile.ZipFile(path) as zf:
         names = set(zf.namelist())
 
-        for name in REQUIRED_SDK_FILES:
+        for name in required_sdk_files(platforms):
             if prefix + name not in names:
                 raise Exception("{} does not contain {}.".format(path, name))
 
@@ -152,7 +183,7 @@ def verify_sdk_zip(path, root, semver):
                 raise Exception("{} in {} is not validated by hash.".format(name, path))
 
 
-def verify_distribution(destination, version, full_version, fast=False, sign=False):
+def verify_distribution(destination, version, full_version, fast=False, sign=False, platforms=None):
     """
     Raises an exception if the build in `destination` is missing something, or
     doesn't match the version being built.
@@ -173,6 +204,12 @@ def verify_distribution(destination, version, full_version, fast=False, sign=Fal
     base = "renpy-" + version + "-"
 
     expected = [base + "sdk.zip", base + "sdk.tar.bz2"]
+
+    if fast and platforms is not None:
+        if "android" in platforms:
+            expected.append(base + "rapt.zip")
+        if "web" in platforms:
+            expected.append(base + "web.zip")
 
     if sign:
         expected.append(base + "sdk.dmg")
@@ -200,7 +237,12 @@ def verify_distribution(destination, version, full_version, fast=False, sign=Fal
         if not os.path.exists(path) or not os.path.getsize(path):
             raise Exception("{} was not built.".format(path))
 
-    verify_sdk_zip(os.path.join(destination, base + "sdk.zip"), base + "sdk", full_version.partition("+")[0])
+    verify_sdk_zip(
+        os.path.join(destination, base + "sdk.zip"),
+        base + "sdk",
+        full_version.partition("+")[0],
+        platforms,
+    )
 
     if not fast:
         release_version = read_release_version(destination)
@@ -271,6 +313,10 @@ def main():
     )
     ap.add_argument("--variant", action="store")
     ap.add_argument(
+        "--platforms",
+        help="Comma-separated platforms included in a fast SDK build (for example: linux,windows,android,web).",
+    )
+    ap.add_argument(
         "--sign",
         action="store_true",
         default=None,
@@ -297,6 +343,16 @@ def main():
     ap.add_argument("--check-tree", action="store_true", help="Check the git tree can be built from, then exit.")
 
     args = ap.parse_args()
+
+    platforms = None
+    if args.platforms:
+        try:
+            platforms = parse_platforms(args.platforms)
+        except ValueError as e:
+            ap.error(str(e))
+
+        if not args.fast:
+            ap.error("--platforms can only be used with --fast.")
 
     if args.sign is None:
         args.sign = not args.fast
@@ -415,6 +471,9 @@ def main():
 
     zip_rapt_symbols(destination)
 
+    if args.fast and platforms is not None and "android" in platforms:
+        compile_python("rapt/buildlib/")
+
     if args.fast:
         cmd = [
             renpy_sh,
@@ -427,6 +486,16 @@ def main():
             destination,
             "--no-update",
         ]
+
+        packages = []
+        if platforms is not None:
+            if "android" in platforms:
+                packages.append("rapt")
+            if "web" in platforms:
+                packages.append("web")
+
+        for package in packages:
+            cmd.extend(["--package", package])
 
     else:
         cmd = [
@@ -507,7 +576,7 @@ def main():
 
     os.chdir(ROOT)
 
-    verify_distribution(destination, args.version, full_version, args.fast, args.sign)
+    verify_distribution(destination, args.version, full_version, args.fast, args.sign, platforms)
 
     print()
 
