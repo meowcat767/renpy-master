@@ -21,6 +21,8 @@ restore_nightly() {
 }
 trap restore_nightly EXIT
 
+# Ubuntu 24.04 does not provide SDL3 development packages; renpy-build builds them from source.
+sed -i '/libsdl3-dev/d; /libsdl3-image-dev/d' "$BUILDER/prepare.sh"
 (cd "$BUILDER" && bash prepare.sh)
 restore_nightly
 trap - EXIT
@@ -43,6 +45,9 @@ export RENPY_CYTHON=cython
 export RENPY_SIMPLE_EXCEPTIONS=1
 
 bash "$BUILDER/build.sh" --platforms "$PLATFORMS"
+
+export PKG_CONFIG_PATH="$BUILDER/tmp/host/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+pkg-config --exists sdl3 sdl3-image
 
 PYTHON="$ROOT/lib/py3-linux-x86_64/python"
 if [ ! -x "$PYTHON" ]; then
