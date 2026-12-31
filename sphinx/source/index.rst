@@ -1,7 +1,7 @@
-Welcome to Ren'Py's documentation!
+Welcome to Diva3D's documentation!
 ==================================
 
-To find out more about Ren'Py, please visit the Ren'Py home page:
+To find out more about Ren'Py (the engine Diva3D forked from), please visit the Ren'Py home page:
 
     http://www.renpy.org/
 
@@ -32,7 +32,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: The Ren'Py Language
+   :caption: The Ren'Py/Diva3D Language
 
    language_basics
    label
@@ -65,7 +65,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Customizing Ren'Py
+   :caption: Customizing Diva3D
 
    style
    style_properties
@@ -111,7 +111,7 @@ To find out more about Ren'Py, please visit the Ren'Py home page:
 
 .. toctree::
    :maxdepth: 1
-   :caption: Python and Ren'Py
+   :caption: Python and Diva3D/Ren'Py
 
    statement_equivalents
    save_load_rollback

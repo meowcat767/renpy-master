@@ -1,5 +1,9 @@
 .. _canvas:
 
+.. warning::
+    This will be re-implemented differently in future by Diva3D. This WILL be backwards compatible!
+
+
 Canvas Displayable
 ==================
 

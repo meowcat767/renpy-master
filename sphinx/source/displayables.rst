@@ -1,5 +1,7 @@
 .. _displayables:
 
+.. warning:: Diva3D adds custom statements (such as pmxchar, 3dbg and pmxstage) which are NOT compatible with base Ren'Py
+
 Displayables
 ============
 
@@ -42,6 +44,21 @@ string is processed according to the rules above.
 When a string has "[prefix\_]" in it, that substitution is replaced with
 each of the style prefixes associated with the current displayable.
 
+.. _PMXPMDs:
+
+PMX and PMDs
+-------
+
+.. warning::
+  This feature is not yet implemented. See the Launchpad Blueprint: https://blueprints.launchpad.net/diva3d/+spec/mikumikumodelloading
+PMX and PMD are the 3D interchange formats used by Diva3D. These files are also used by MikuMikuDance, and are small but 
+extensible and easy to create.
+
+::
+    # these are our 3D models
+    pmxchar billy = "billy.pmx"
+    pmxchar louise = "louise.pmd" # pmxchar works for both PMX and PMD!
+::
 .. _images:
 
 Images
