@@ -1,5 +1,8 @@
 .. _3dstage:
 
+.. warning::
+    This will be re-implemented differently in future by Diva3D. This will NOT be backwards compatible!
+
 3D Stage
 ========
 
