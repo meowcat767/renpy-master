@@ -6,6 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILDER="${1:?Path to renpy-build checkout is required}"
 ASSET_DIR="${2:?Output directory is required}"
 PLATFORMS="linux,windows,android,web"
+ANDROID_NDK_VERSION="android-ndk-r29"
 
 if [ ! -f "$BUILDER/prepare.sh" ] || [ ! -f "$BUILDER/build.sh" ]; then
     echo "The renpy-build checkout is incomplete: $BUILDER" >&2
@@ -29,8 +30,8 @@ trap - EXIT
 
 mkdir -p "$BUILDER/tars"
 curl --fail --location --retry 5 \
-    https://dl.google.com/android/repository/android-ndk-r27c-linux.zip \
-    --output "$BUILDER/tars/android-ndk-r27c-linux.zip"
+    "https://dl.google.com/android/repository/$ANDROID_NDK_VERSION-linux.zip" \
+    --output "$BUILDER/tars/$ANDROID_NDK_VERSION-linux.zip"
 curl --fail --location --retry 5 \
     https://github.com/mmozeiko/build-angle/releases/download/2026-12-06/angle-x64-2026-12-06.zip \
     --output "$BUILDER/tars/angle-x64-2026-12-06.zip"
