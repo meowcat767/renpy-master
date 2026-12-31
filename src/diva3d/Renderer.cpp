@@ -5,6 +5,8 @@
 #include <cmath>
 #include <cstddef>
 
+#include<SDL3/SDL.h>
+
 namespace Diva3D
 {
 
