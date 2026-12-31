@@ -157,8 +157,7 @@ Efficiency Tools (including Language Models)
 ============================================
 
 The goal of Diva3D (and Ren'Py) is to provide tools that enable human creativity in the form of visual novels and similar styles
-of games. In service of this goal, developers may use tools that increase their efficiency, including tools that use
-language models.
+of games.
 
 Every change to Diva3D must be created by a human, with only trivial assistance (if needed) from an LLM.
 Agents such as Claude, Codex, OpenCode or others cannot work on this codebase. Generation without review (vibe-coding) is not permitted.
