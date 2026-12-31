@@ -22,8 +22,9 @@ restore_nightly() {
 }
 trap restore_nightly EXIT
 
-# Ubuntu 24.04 does not provide SDL3 development packages; renpy-build builds them from source.
-sed -i '/libsdl3-dev/d; /libsdl3-image-dev/d' "$BUILDER/prepare.sh"
+# Let renpy-build install the Ubuntu SDL3 development packages. The pinned
+# builder's source build does not currently produce the host pkg-config files
+# needed by the later setup.py build.
 (cd "$BUILDER" && bash prepare.sh)
 restore_nightly
 trap - EXIT
@@ -48,9 +49,8 @@ export RENPY_SIMPLE_EXCEPTIONS=1
 bash "$BUILDER/build.sh" --platforms "$PLATFORMS"
 
 HOST_PKG_CONFIG_PATH="$(find "$BUILDER/tmp/host" -type f -name '*.pc' -printf '%h\n' | sort -u | paste -sd: -)"
-if [ -n "$HOST_PKG_CONFIG_PATH" ]; then
-    export PKG_CONFIG_PATH="$HOST_PKG_CONFIG_PATH${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-fi
+SYSTEM_PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig:/usr/lib/pkgconfig"
+export PKG_CONFIG_PATH="$HOST_PKG_CONFIG_PATH${HOST_PKG_CONFIG_PATH:+:}${SYSTEM_PKG_CONFIG_PATH}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
 if ! pkg-config --print-errors --exists sdl3 sdl3-image; then
     echo "SDL3 pkg-config files were not found in $BUILDER/tmp/host." >&2
