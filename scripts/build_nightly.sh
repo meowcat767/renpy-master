@@ -22,13 +22,9 @@ restore_nightly() {
 }
 trap restore_nightly EXIT
 
-# Ubuntu 24.04 does not provide SDL3 development packages; renpy-build builds them from source.
-sed -i '/libsdl3-dev/d; /libsdl3-image-dev/d' "$BUILDER/prepare.sh"
-if grep -Eq 'libsdl3(-image)?-dev' "$BUILDER/prepare.sh"; then
-    echo "SDL3 apt dependencies remain in $BUILDER/prepare.sh." >&2
-    exit 1
-fi
-
+# Let renpy-build install the Ubuntu SDL3 development packages. The pinned
+# builder's source build does not currently produce the host pkg-config files
+# needed by the later setup.py build.
 (cd "$BUILDER" && bash prepare.sh)
 restore_nightly
 trap - EXIT
