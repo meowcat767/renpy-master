@@ -2,6 +2,9 @@
 \_ren.py Files - Ren'Py in Python
 =================================
 
+.. note::
+  Diva3D will add support for files to end in ``_dva.py``, such as ``bigcoolfunction_dva.py`` 
+
 In more complicated games, it's possible to have files that consist of mostly
 Python, with a small number of Ren'Py statements, like ``init python:``, to
 introduce the Python code to Ren'Py. Ren'Py has an alternative way to write
