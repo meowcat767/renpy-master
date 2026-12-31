@@ -47,8 +47,18 @@ export RENPY_SIMPLE_EXCEPTIONS=1
 
 bash "$BUILDER/build.sh" --platforms "$PLATFORMS"
 
-export PKG_CONFIG_PATH="$BUILDER/tmp/host/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-pkg-config --exists sdl3 sdl3-image
+HOST_PKG_CONFIG_PATH="$(find "$BUILDER/tmp/host" -type f -name '*.pc' -printf '%h\n' | sort -u | paste -sd: -)"
+if [ -n "$HOST_PKG_CONFIG_PATH" ]; then
+    export PKG_CONFIG_PATH="$HOST_PKG_CONFIG_PATH${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+fi
+
+if ! pkg-config --print-errors --exists sdl3 sdl3-image; then
+    echo "SDL3 pkg-config files were not found in $BUILDER/tmp/host." >&2
+    find "$BUILDER/tmp/host" -type f -name '*.pc' -print >&2
+    exit 1
+fi
+
+pkg-config --modversion sdl3 sdl3-image
 
 PYTHON="$ROOT/lib/py3-linux-x86_64/python"
 if [ ! -x "$PYTHON" ]; then
