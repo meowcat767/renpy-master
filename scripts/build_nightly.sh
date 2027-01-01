@@ -34,6 +34,45 @@ if grep -Eq 'libsdl3(-image)?-dev' "$BUILDER/prepare.sh"; then
     exit 1
 fi
 
+# Ubuntu 24.04 binutils rejects FFmpeg 4.3.1's x86 assembly relocations
+# when its static libraries are linked into Ren'Py's shared extensions.
+# Rebuild the Linux FFmpeg libraries with PIC and without x86 assembly.
+python3 - "$BUILDER/tasks/ffmpeg.py" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+
+build_start = text.index("def build(c: Context):")
+build_end = text.index('@task(platforms="web")', build_start)
+build_text = text[build_start:build_end]
+
+build_text = build_text.replace(
+    '--extra-cflags="{{ CFLAGS }}"',
+    '--extra-cflags="{{ CFLAGS }} -fPIC"',
+)
+build_text = build_text.replace(
+    '--extra-cxxflags="{{ CFLAGS }}"',
+    '--extra-cxxflags="{{ CFLAGS }} -fPIC"',
+)
+
+linux_disable_x86asm = """        --enable-pic
+{% if c.platform == "linux" %}
+        --disable-x86asm
+{% endif %}
+"""
+if '--enable-pic\n        --enable-static' in build_text:
+    build_text = build_text.replace(
+        '--enable-pic\n        --enable-static',
+        linux_disable_x86asm + '        --enable-static',
+        1,
+    )
+
+text = text[:build_start] + build_text + text[build_end:]
+path.write_text(text)
+PY
+
 (cd "$BUILDER" && bash prepare.sh)
 ccache --max-size=1G
 ccache --zero-stats
