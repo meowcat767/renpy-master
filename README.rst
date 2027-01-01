@@ -159,7 +159,7 @@ Efficiency Tools (including Language Models)
 The goal of Diva3D (and Ren'Py) is to provide tools that enable human creativity in the form of visual novels and similar styles
 of games.
 
-Every change to Diva3D must be created by a human, with only trivial assistance (if needed) from an LLM.
+Every change to Diva3D must be created by a human, with only trivial assistance (if needed) from an LLM. In-line completion is OK.
 Agents such as Claude, Codex, OpenCode or others cannot work on this codebase. Generation without review (vibe-coding) is not permitted.
 
 If there is proof of vibe-coding or a fully AI generated issue, PR, bug or other, it will be closed and locked without discussion.

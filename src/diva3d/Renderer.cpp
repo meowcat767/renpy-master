@@ -518,31 +518,77 @@ bool Renderer::CreateShaderProgram()
     )";
 
     const char* fragmentSource = R"(
-        #version 330 core
 
-        in vec3 vNormal;
-        in vec2 vUV;
-        in vec4 vColor;
+#version 330 core
 
-        uniform vec3 uLightDirection;
+in vec3 vNormal;
+in vec2 vUV;
+in vec4 vColor;
+in vec3 vWorldPosition;
 
-        out vec4 FragColor;
+out vec4 FragColor;
 
-        void main()
-        {
-            vec3 normal = normalize(vNormal);
-            vec3 light = normalize(-uLightDirection);
+uniform vec3 uLightDirection;
+uniform vec3 uCameraPosition;
 
-            float diffuse = max(dot(normal, light), 0.0);
+uniform vec4 uBaseColor;
+uniform vec4 uAmbientColor;
+uniform vec4 uSpecularColor;
+uniform vec4 uEmissiveColor;
 
-            float lighting = 0.25 + diffuse * 0.75;
+uniform float uShininess;
+uniform float uOpacity;
 
-            FragColor = vec4(
-                vColor.rgb * lighting,
-                vColor.a
+uniform int uLightingEnabled;
+
+void main()
+{
+    vec3 normal = normalize(vNormal);
+
+    vec4 surfaceColor = uBaseColor * vColor;
+
+    vec3 result = surfaceColor.rgb;
+
+    if (uLightingEnabled != 0)
+    {
+        vec3 lightDirection = normalize(-uLightDirection);
+
+        float diffuseStrength =
+            max(dot(normal, lightDirection), 0.0);
+
+        vec3 ambient =
+            uAmbientColor.rgb * surfaceColor.rgb;
+
+        vec3 diffuse =
+            surfaceColor.rgb * diffuseStrength;
+
+        vec3 viewDirection =
+            normalize(uCameraPosition - vWorldPosition);
+
+        vec3 reflectDirection =
+            reflect(-lightDirection, normal);
+
+        float specularStrength =
+            pow(
+                max(dot(viewDirection, reflectDirection), 0.0),
+                max(uShininess, 1.0)
             );
-        }
-    )";
+
+        vec3 specular =
+            uSpecularColor.rgb * specularStrength;
+
+        result = ambient + diffuse + specular;
+    }
+
+    result += uEmissiveColor.rgb;
+
+    FragColor = vec4(
+        result,
+        surfaceColor.a * uOpacity
+    );
+}
+
+)";
 
     GLuint vertexShader =
         CompileShader(GL_VERTEX_SHADER, vertexSource);
