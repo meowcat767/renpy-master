@@ -99,6 +99,11 @@ struct GLFunctions
     PFNGLDEPTHFUNCPROC DepthFunc;
     PFNGLBCULLFACEPROC CullFace;
 
+    PFNGLUNIFORM1IPROC Uniform1i;
+    PFNGLUNIFORM1FPROC Uniform1f;
+    PFNGLUNIFORM3FPROC Uniform3f;
+    PFNGLUNIFORM4FPROC Uniform4f;
+
     bool Load();
 };
 
@@ -140,6 +145,8 @@ public:
     void DrawMesh(
         const Mesh& mesh,
         GPUObject& object);
+    
+    void SetMaterial(const Material& material);
 
 private:
     GLFunctions gl;

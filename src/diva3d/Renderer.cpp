@@ -78,6 +78,11 @@ bool GLFunctions::Load()
     LOAD_GL(Disable)
     LOAD_GL(DepthFunc)
     LOAD_GL(CullFace)
+    
+    LOAD_GL(Uniform1i)
+    LOAD_GL(Uniform1f)
+    LOAD_GL(Uniform3f)
+    LOAD_GL(Uniform4f)
 
 #undef LOAD_GL
 
@@ -641,6 +646,61 @@ void main()
     }
 
     return true;
+}
+
+void Renderer::SetMaterial(const Material& material)
+{
+    if (!initialized || shaderProgram == 0)
+        return;
+
+    gl.UseProgram(shaderProgram);
+
+    gl.Uniform4f(
+        gl.GetUniformLocation(shaderProgram, "uBaseColor"),
+        material.baseColor.r,
+        material.baseColor.g,
+        material.baseColor.b,
+        material.baseColor.a
+    );
+
+    gl.Uniform4f(
+        gl.GetUniformLocation(shaderProgram, "uAmbientColor"),
+        material.ambientColor.r,
+        material.ambientColor.g,
+        material.ambientColor.b,
+        material.ambientColor.a
+    );
+
+    gl.Uniform4f(
+        gl.GetUniformLocation(shaderProgram, "uSpecularColor"),
+        material.specularColor.r,
+        material.specularColor.g,
+        material.specularColor.b,
+        material.specularColor.a
+    );
+
+    gl.Uniform4f(
+        gl.GetUniformLocation(shaderProgram, "uEmissiveColor"),
+        material.emissiveColor.r,
+        material.emissiveColor.g,
+        material.emissiveColor.b,
+        material.emissiveColor.a
+    );
+
+    gl.Uniform1f(
+        gl.GetUniformLocation(shaderProgram, "uShininess"),
+        material.shininess
+    );
+
+    gl.Uniform1f(
+        gl.GetUniformLocation(shaderProgram, "uOpacity"),
+        material.opacity
+    );
+
+    gl.Uniform1i(
+        gl.GetUniformLocation(shaderProgram, "uLightingEnabled"),
+        material.lightingEnabled ? 1 : 0
+    );
 }
 
 }
