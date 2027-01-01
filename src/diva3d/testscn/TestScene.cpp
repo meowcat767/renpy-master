@@ -55,6 +55,24 @@
         cube = Primitive::CreateCube(1.5f, 1.5f, 1.5f);
         floor = Primitive::CreatePlane(12.0f, 12.0f);
 
+        Material cubeMat;
+        cubeMat.name = "Cube";
+        cubeMat.baseColor = Color4(0.85f, 0.25f, 0.15f, 1.0f);
+        cubeMat.ambientColor = Color4(0.12f, 0.04f, 0.03f, 1.0f);
+        cubeMat.specularColor = Color4(0.8f, 0.8f, 0.8f, 1.0f);
+        cubeMat.shininess = 64.0f;
+
+        cubeMaterial = materialLibrary.Add(cubeMat);
+
+        Material floorMat;
+        floorMat.name = "Floor";
+        floorMat.baseColor = Color4(0.25f, 0.3f, 0.4f, 1.0f);
+        floorMat.ambientColor = Color4(0.08f, 0.08f, 0.1f, 1.0f);
+        floorMat.specularColor = Color4(0.1f, 0.1f, 0.1f, 1.0f);
+        floorMat.shininess = 8.0f;
+
+floorMaterial = materialLibrary.Add(floorMat);
+
         floor->SetPosition(Vector3(0.0f, -1.0f, 0.0f));
 
         if (!renderer.UploadMesh(*cube, cubeGPU))
@@ -96,6 +114,12 @@
         renderer.BeginScene(camera);
 
         renderer.DrawMesh(*floor, floorGPU);
+        renderer.DrawMesh(*cube, cubeGPU);
+
+        renderer.SetMaterial(*materialLibrary.Get(floorMaterial));
+        renderer.DrawMesh(*floor, floorGPU);
+
+        renderer.SetMaterial(*materialLibrary.Get(cubeMaterial));
         renderer.DrawMesh(*cube, cubeGPU);
 
         renderer.EndScene();

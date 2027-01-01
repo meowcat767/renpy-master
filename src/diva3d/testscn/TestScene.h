@@ -22,6 +22,7 @@
  #pragma once
  #include "Renderer.h"
  #include "Primitive.h"
+ #include "Material.h"
  #include <memory>
 
  namespace Diva3D
@@ -38,6 +39,11 @@
         bool IsInitialized() const;
 
         Camera& GetCamera();
+
+        MaterialLibrary materialLibrary;
+
+        unsigned int cubeMaterial;
+        unsigned int floorMaterial;
     private:
         Renderer renderer;
         Camera camera;
