@@ -74,6 +74,11 @@ bool GLFunctions::Load()
 
     LOAD_GL(ActiveTexture)
 
+    LOAD_GL(Enable)
+    LOAD_GL(Disable)
+    LOAD_GL(DepthFunc)
+    LOAD_GL(CullFace)
+
 #undef LOAD_GL
 
     return true;

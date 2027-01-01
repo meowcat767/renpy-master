@@ -94,6 +94,11 @@ struct GLFunctions
 
     PFNGLACTIVETEXTUREPROC ActiveTexture;
 
+    PFNGLEENABLEPROC Enable;
+    PFNGLDISABLEPROC Disable;
+    PFNGLDEPTHFUNCPROC DepthFunc;
+    PFNGLBCULLFACEPROC CullFace;
+
     bool Load();
 };
 
