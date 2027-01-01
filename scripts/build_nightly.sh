@@ -22,7 +22,8 @@ restore_nightly() {
 }
 trap restore_nightly EXIT
 
-# Ubuntu 24.04 does not provide SDL3 development packages; renpy-build builds them from source.
+# Ubuntu 24.04 does not provide SDL3 development packages. Remove those
+# dependencies so renpy-build uses its source-built SDL3 and SDL3_image.
 sed -i '/libsdl3-dev/d; /libsdl3-image-dev/d' "$BUILDER/prepare.sh"
 if grep -Eq 'libsdl3(-image)?-dev' "$BUILDER/prepare.sh"; then
     echo "SDL3 apt dependencies remain in $BUILDER/prepare.sh." >&2
