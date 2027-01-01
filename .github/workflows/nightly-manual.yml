@@ -34,12 +34,27 @@ jobs:
           ref: 6616189167e7d820fc37a4959f5b2add513bb37c
           path: renpy-build
 
+      - name: Restore compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/renpy-ccache
+          key: ${{ runner.os }}-renpy-ccache-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-renpy-ccache-
+
       - name: Build partial-platform nightly
         id: build
         env:
           BUILDER: ${{ github.workspace }}/renpy-build
           ASSET_DIR: ${{ github.workspace }}/nightly-assets
+          CCACHE_DIR: ${{ runner.temp }}/renpy-ccache
         run: bash scripts/build_nightly.sh "$BUILDER" "$ASSET_DIR"
+
+      - name: Save compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/renpy-ccache
+          key: ${{ runner.os }}-renpy-ccache-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload nightly packages
         uses: actions/upload-artifact@v4

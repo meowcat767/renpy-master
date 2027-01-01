@@ -19,12 +19,13 @@
  CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-
 #pragma once
 
 #include "Math3D.h"
 #include "Camera.h"
 #include "Mesh.h"
+#include "Image.h"
+#include "Texture.h"
 
 #include <SDL3/SDL_opengl.h>
 

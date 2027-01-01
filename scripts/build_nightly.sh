@@ -7,6 +7,10 @@ BUILDER="${1:?Path to renpy-build checkout is required}"
 ASSET_DIR="${2:?Output directory is required}"
 PLATFORMS="linux,windows,android,web"
 ANDROID_NDK_VERSION="android-ndk-r29"
+CCACHE_DIR="${CCACHE_DIR:-${RUNNER_TEMP:-$HOME/.cache}/renpy-ccache}"
+
+mkdir -p "$CCACHE_DIR"
+export CCACHE_DIR
 
 if [ ! -f "$BUILDER/prepare.sh" ] || [ ! -f "$BUILDER/build.sh" ]; then
     echo "The renpy-build checkout is incomplete: $BUILDER" >&2
@@ -31,6 +35,8 @@ if grep -Eq 'libsdl3(-image)?-dev' "$BUILDER/prepare.sh"; then
 fi
 
 (cd "$BUILDER" && bash prepare.sh)
+ccache --max-size=1G
+ccache --zero-stats
 restore_nightly
 trap - EXIT
 
@@ -52,6 +58,7 @@ export RENPY_CYTHON=cython
 export RENPY_SIMPLE_EXCEPTIONS=1
 
 bash "$BUILDER/build.sh" --platforms "$PLATFORMS"
+ccache --show-stats
 
 PKG_CONFIG_DIRS="$(find "$BUILDER/tmp/host" "$BUILDER/tmp/install.linux-x86_64" -type f -name '*.pc' -printf '%h\n' | sort -u | paste -sd: -)"
 SYSTEM_PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig:/usr/lib/pkgconfig"
