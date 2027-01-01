@@ -53,13 +53,14 @@ export RENPY_SIMPLE_EXCEPTIONS=1
 
 bash "$BUILDER/build.sh" --platforms "$PLATFORMS"
 
-HOST_PKG_CONFIG_PATH="$(find "$BUILDER/tmp/host" -type f -name '*.pc' -printf '%h\n' | sort -u | paste -sd: -)"
+PKG_CONFIG_DIRS="$(find "$BUILDER/tmp/host" "$BUILDER/tmp/install.linux-x86_64" -type f -name '*.pc' -printf '%h\n' | sort -u | paste -sd: -)"
 SYSTEM_PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig:/usr/lib/pkgconfig"
-export PKG_CONFIG_PATH="$HOST_PKG_CONFIG_PATH${HOST_PKG_CONFIG_PATH:+:}${SYSTEM_PKG_CONFIG_PATH}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+export PKG_CONFIG_PATH="$PKG_CONFIG_DIRS${PKG_CONFIG_DIRS:+:}${SYSTEM_PKG_CONFIG_PATH}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
 if ! pkg-config --print-errors --exists sdl3 sdl3-image; then
-    echo "SDL3 pkg-config files were not found in $BUILDER/tmp/host." >&2
+    echo "SDL3 pkg-config files were not found in $BUILDER/tmp/install.linux-x86_64." >&2
     find "$BUILDER/tmp/host" -type f -name '*.pc' -print >&2
+    find "$BUILDER/tmp/install.linux-x86_64" -type f -name '*.pc' -print >&2
     exit 1
 fi
 
