@@ -84,6 +84,13 @@ bool GLFunctions::Load()
     LOAD_GL(Uniform3f)
     LOAD_GL(Uniform4f)
 
+    LOAD_GL(GenTextures)
+    LOAD_GL(DeleteTextures)
+    LOAD_GL(BindTexture)
+    LOAD_GL(TexImage2D)
+    LOAD_GL(TexParameteri)
+    LOAD_GL(PixelStorei)
+
 #undef LOAD_GL
 
     return true;
