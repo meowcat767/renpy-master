@@ -58,7 +58,7 @@ def _build():
     cython(
         "renpy.pygame.image",
         ["src/pygame/write_png.c"],
-        packages="sdl3-image libpng sdl3",
+        packages="sdl3-image libjpeg libpng sdl3",
     )
     cython("renpy.pygame.controller", packages="sdl3")
     cython("renpy.pygame.joystick", packages="sdl3")

@@ -127,20 +127,22 @@ PKG_CONFIG_DIRS="$(find "$BUILDER/tmp/host" "$BUILDER/tmp/install.linux-x86_64" 
 SYSTEM_PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/share/pkgconfig:/usr/lib/pkgconfig"
 export PKG_CONFIG_PATH="$PKG_CONFIG_DIRS${PKG_CONFIG_DIRS:+:}${SYSTEM_PKG_CONFIG_PATH}${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 
-if ! pkg-config --print-errors --exists sdl3 sdl3-image; then
-    echo "SDL3 pkg-config files were not found in $BUILDER/tmp/install.linux-x86_64." >&2
+if ! pkg-config --print-errors --exists sdl3 sdl3-image libjpeg; then
+    echo "SDL3 or libjpeg pkg-config files were not found." >&2
     find "$BUILDER/tmp/host" -type f -name '*.pc' -print >&2
     find "$BUILDER/tmp/install.linux-x86_64" -type f -name '*.pc' -print >&2
     exit 1
 fi
 
-pkg-config --modversion sdl3 sdl3-image
+pkg-config --modversion sdl3 sdl3-image libjpeg
 
 PYTHON="$ROOT/lib/py3-linux-x86_64/python"
 if [ ! -x "$PYTHON" ]; then
     echo "The cross-build did not produce $PYTHON" >&2
     exit 1
 fi
+
+"$PYTHON" -c "import renpy.pygame.image"
 
 "$PYTHON" distribute.py --nightly --vc-version-only
 bash "$ROOT/sphinx/build.sh"
