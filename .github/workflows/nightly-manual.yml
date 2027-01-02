@@ -38,8 +38,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/renpy-ccache
-          key: ${{ runner.os }}-renpy-ccache-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: ${{ runner.os }}-renpy-ccache-
+          key: ${{ runner.os }}-renpy-ccache-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ runner.os }}-renpy-ccache-v2-
 
       - name: Build partial-platform nightly
         id: build
@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/renpy-ccache
-          key: ${{ runner.os }}-renpy-ccache-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ runner.os }}-renpy-ccache-v2-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload nightly packages
         uses: actions/upload-artifact@v4
